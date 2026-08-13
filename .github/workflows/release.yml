@@ -14,10 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch:
-          - arm64
-          - x64
-    runs-on: macos-latest
+        include:
+          - arch: arm64
+            runner: macos-15-xlarge
+          - arch: x64
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -67,14 +69,14 @@ jobs:
         run: npm run check
 
       - name: Build Windows packages
-        run: npx electron-builder --win nsis portable --x64 --publish never --config.directories.output=release
+        run: npx electron-builder --win nsis --x64 --publish never --config.directories.output=release
 
       - name: Verify Windows packages
         shell: pwsh
         run: |
           $artifacts = Get-ChildItem -Path release -Filter *.exe
-          if ($artifacts.Count -lt 2) {
-            Write-Error "Expected NSIS and portable Windows installers in release/"
+          if ($artifacts.Count -lt 1) {
+            Write-Error "Expected an NSIS Windows installer in release/"
           }
 
       - name: Upload Windows artifacts

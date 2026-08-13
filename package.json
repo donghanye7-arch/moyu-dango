@@ -1,6 +1,6 @@
 {
   "name": "moyu-dango-desktop-pet",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "description": "A playful desktop companion for tired young professionals.",
   "author": "donghanye7-arch",
@@ -12,7 +12,7 @@
     "check": "node --check main.js && node --check preload.js && node --check renderer/app.js && node --check preview-server.mjs",
     "pack": "electron-builder --dir --publish never",
     "dist:mac": "electron-builder --mac dmg zip --publish never",
-    "dist:win": "electron-builder --win nsis portable --publish never"
+    "dist:win": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^43.3.0",
@@ -46,15 +46,9 @@
           "arch": [
             "x64"
           ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
         }
       ],
-      "artifactName": "Moyu-Dango-${version}-win-${arch}-${target}.${ext}"
+      "artifactName": "Moyu-Dango-${version}-win-${arch}-setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
