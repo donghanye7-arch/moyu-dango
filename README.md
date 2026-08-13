@@ -56,7 +56,7 @@ npm ci
 npm run dist:mac
 ```
 
-Windows 安装包建议交给 GitHub Actions 构建。推送形如 `v0.1.0` 的标签后，工作流会在 macOS 和 Windows runner 上构建安装包，并自动创建 GitHub Release。
+Windows 和 macOS x64 安装包由 GitHub Actions 自动构建。推送形如 `v0.1.0` 的标签后，工作流会自动创建 GitHub Release。macOS arm64 包在 Apple Silicon 机器上构建后补充上传，避免依赖付费的大型 GitHub runner。
 
 ## GitHub Pages
 
