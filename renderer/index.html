@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>摸鱼团子</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body data-mode="compact">
+    <main class="app-frame">
+      <div class="drag-strip" aria-label="拖动窗口">
+        <span></span><span></span><span></span>
+      </div>
+
+      <section class="pet-zone" aria-label="桌面宠物">
+        <div class="ambient ambient-one"></div>
+        <div class="ambient ambient-two"></div>
+
+        <div class="speech-bubble" id="petBubble" role="status">
+          先喝口水，再和世界掰头。
+        </div>
+
+        <div class="pet-stage" id="petStage">
+          <div class="motion-lines" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </div>
+          <button class="pet" id="petButton" type="button" aria-label="戳一戳摸鱼团子">
+            <span class="ear ear-left"></span>
+            <span class="ear ear-right"></span>
+            <span class="pet-body">
+              <span class="face">
+                <span class="brow brow-left"></span>
+                <span class="brow brow-right"></span>
+                <span class="eye eye-left"><i></i></span>
+                <span class="eye eye-right"><i></i></span>
+                <span class="cheek cheek-left"></span>
+                <span class="cheek cheek-right"></span>
+                <span class="mouth"></span>
+              </span>
+              <span class="belly-mark">摸</span>
+              <span class="arm arm-left"></span>
+              <span class="arm arm-right"></span>
+              <span class="foot foot-left"></span>
+              <span class="foot foot-right"></span>
+            </span>
+          </button>
+          <div class="pet-shadow"></div>
+          <div class="reaction-layer" id="reactionLayer" aria-hidden="true"></div>
+        </div>
+
+        <div class="compact-actions">
+          <button class="round-action" id="pokeButton" type="button" title="戳一戳">
+            <span>戳</span>
+          </button>
+          <button class="primary-action" id="openChatButton" type="button">
+            <span class="status-dot"></span>
+            聊两句
+          </button>
+          <button class="round-action" id="restButton" type="button" title="陪它摸鱼">
+            <span>歇</span>
+          </button>
+        </div>
+        <p class="move-hint" id="moveHint">按住团子可以拖动 · 偶尔会自己散步</p>
+      </section>
+
+      <section class="chat-shell" id="chatShell" aria-label="聊天面板">
+        <header class="chat-header">
+          <div class="identity">
+            <div class="mini-pet"><span></span><i></i><b></b></div>
+            <div>
+              <div class="identity-line">
+                <h1 id="petNameTitle">摸鱼团子</h1>
+                <span class="online-badge">在线摸鱼</span>
+              </div>
+              <p id="moodText">精神状态：比周一好一点</p>
+            </div>
+          </div>
+          <div class="window-actions">
+            <button id="toolsButton" type="button" aria-label="打开摸鱼工具箱">箱</button>
+            <button id="settingsButton" type="button" aria-label="设置">⚙</button>
+            <button id="collapseButton" type="button" aria-label="收起">−</button>
+          </div>
+        </header>
+
+        <div class="daily-strip">
+          <span class="date-chip" id="dateChip">今天</span>
+          <p id="dailyLine">今日宜：把“马上做”翻译成“先喝口水”。</p>
+        </div>
+
+        <div class="companion-dashboard">
+          <div class="bond-card" title="和团子的相处进度">
+            <span class="level-badge" id="levelBadge">LV.1</span>
+            <span class="bond-copy">
+              <b id="bondTitle">初识搭子</b>
+              <i><span id="bondProgress"></span></i>
+            </span>
+          </div>
+          <button class="dashboard-action focus-entry" id="focusEntryButton" type="button">
+            <b id="focusEntryTime">25:00</b>
+            <span id="focusEntryLabel">专注一下</span>
+          </button>
+          <button class="dashboard-action report-entry" id="reportButton" type="button">
+            <b>今日</b>
+            <span>下班报告</span>
+          </button>
+        </div>
+
+        <section class="focus-panel" id="focusPanel" hidden aria-label="专注计时">
+          <div class="focus-panel-head">
+            <div>
+              <span>陪伴专注</span>
+              <strong id="focusTime">25:00</strong>
+            </div>
+            <button id="closeFocusButton" type="button" aria-label="收起专注面板">×</button>
+          </div>
+          <p id="focusStatusText">选一段时间，团子陪你把这件事做完。</p>
+          <div class="focus-presets" id="focusPresets">
+            <button type="button" data-minutes="15">15分钟</button>
+            <button class="is-selected" type="button" data-minutes="25">25分钟</button>
+            <button type="button" data-minutes="45">45分钟</button>
+          </div>
+          <div class="focus-controls">
+            <button class="focus-primary" id="focusActionButton" type="button">开始专注</button>
+            <button class="focus-secondary" id="focusStopButton" type="button" hidden>结束</button>
+          </div>
+        </section>
+
+        <div class="message-list" id="messageList" aria-live="polite"></div>
+
+        <div class="typing-indicator" id="typingIndicator" hidden>
+          <span></span><span></span><span></span>
+          <b>团子正在组织一点不正经的语言</b>
+        </div>
+
+        <div class="quick-prompts" id="quickPrompts">
+          <button type="button" data-prompt="今天上班好累，安慰我一下">今天好累</button>
+          <button type="button" data-prompt="帮我决定今天吃什么，给三个选项">吃什么</button>
+          <button type="button" data-prompt="讲一个适合打工人的冷笑话">冷笑话</button>
+          <button type="button" data-prompt="陪我摸鱼两分钟，随便聊点轻松的">陪我摸鱼</button>
+        </div>
+
+        <form class="composer" id="composer">
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="1200"
+            placeholder="说点什么，团子不写周报..."
+            aria-label="聊天输入"
+          ></textarea>
+          <button class="mic-button" id="micButton" type="button" aria-label="语音输入">
+            <span class="mic-icon"></span>
+          </button>
+          <button class="send-button" id="sendButton" type="submit" aria-label="发送">
+            <span></span>
+          </button>
+        </form>
+        <p class="composer-hint">Enter 发送 · Shift + Enter 换行 · 双击团子展开聊天</p>
+      </section>
+
+      <section class="settings-shell" id="settingsShell" aria-label="设置面板">
+        <header class="settings-header">
+          <button id="backButton" type="button" aria-label="返回">←</button>
+          <div>
+            <span>团子控制台</span>
+            <h2>把它调成你的搭子</h2>
+          </div>
+        </header>
+
+        <form id="settingsForm">
+          <div class="setting-card personality-card">
+            <div class="card-label">
+              <span>01</span>
+              <div>
+                <h3>身份与声音</h3>
+                <p>名字随便改，反正它都听你的。</p>
+              </div>
+            </div>
+            <label>
+              <span>宠物名字</span>
+              <input id="petNameInput" name="petName" type="text" maxlength="16" placeholder="摸鱼团子">
+            </label>
+            <label class="toggle-line">
+              <span>
+                <b>自动语音播报</b>
+                <small>回复后用系统中文语音读出来</small>
+              </span>
+              <input id="voiceEnabledInput" name="voiceEnabled" type="checkbox">
+              <i></i>
+            </label>
+          </div>
+
+          <div class="setting-card api-card">
+            <div class="card-label">
+              <span>02</span>
+              <div>
+                <h3>聊天大脑</h3>
+                <p>支持 OpenAI Chat Completions 兼容接口。</p>
+              </div>
+            </div>
+            <label>
+              <span>API 地址</span>
+              <input id="baseUrlInput" name="baseUrl" type="url" placeholder="https://example.com/v1">
+            </label>
+            <label>
+              <span>API Key</span>
+              <div class="password-field">
+                <input id="apiKeyInput" name="apiKey" type="password" autocomplete="off" placeholder="sk-...">
+                <button id="toggleKeyButton" type="button">显示</button>
+              </div>
+            </label>
+            <label>
+              <span>模型名称</span>
+              <div class="model-field">
+                <input id="modelInput" name="model" type="text" list="modelOptions" placeholder="模型 ID">
+                <button id="testApiButton" type="button">测试</button>
+              </div>
+              <datalist id="modelOptions"></datalist>
+            </label>
+            <p class="secure-note">
+              <i>✓</i>
+              桌面模式会用 macOS 安全存储加密 API Key
+            </p>
+          </div>
+
+          <div class="setting-card companion-card">
+            <div class="card-label">
+              <span>03</span>
+              <div>
+                <h3>陪伴与记忆</h3>
+                <p>只保存在本机，随时可以清空。</p>
+              </div>
+            </div>
+            <label>
+              <span>怎么称呼你</span>
+              <input id="userNameInput" name="userName" type="text" maxlength="16" placeholder="例如：小叶">
+            </label>
+            <label>
+              <span>通常几点下班</span>
+              <input id="workEndTimeInput" name="workEndTime" type="time">
+            </label>
+            <label class="toggle-line">
+              <span>
+                <b>温柔提醒</b>
+                <small>下班时生成日报，不追着你打卡</small>
+              </span>
+              <input id="gentleRemindersInput" name="gentleReminders" type="checkbox">
+              <i></i>
+            </label>
+            <label class="toggle-line">
+              <span>
+                <b>允许桌面散步</b>
+                <small>紧凑模式下偶尔在当前屏幕内走动</small>
+              </span>
+              <input id="desktopRoamingInput" name="desktopRoaming" type="checkbox">
+              <i></i>
+            </label>
+            <div class="skin-picker">
+              <div class="skin-picker-head">
+                <b>今日穿搭</b>
+                <span id="skinName">元气橘</span>
+              </div>
+              <div class="skin-options" id="skinOptions">
+                <button class="is-selected" type="button" data-skin="orange">
+                  <i class="skin-orange"></i><span>元气橘</span>
+                </button>
+                <button type="button" data-skin="mint">
+                  <i class="skin-mint"></i><span>薄荷班</span>
+                </button>
+                <button type="button" data-skin="cocoa">
+                  <i class="skin-cocoa"></i><span>可可休</span>
+                </button>
+              </div>
+            </div>
+            <div class="memory-board">
+              <div class="memory-board-head">
+                <b>团子记住的事</b>
+                <button id="clearMemoriesButton" type="button">全部忘掉</button>
+              </div>
+              <div class="memory-list" id="memoryList">
+                <span class="empty-memory">还没有记忆，试试说“记住我喜欢咖啡”。</span>
+              </div>
+            </div>
+            <p class="stealth-note"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>H</kbd> 一键隐身，再按一次召回</p>
+          </div>
+
+          <details class="advanced-settings">
+            <summary>高级人格补充</summary>
+            <label>
+              <span>额外要求</span>
+              <textarea
+                id="extraPromptInput"
+                name="extraSystemPrompt"
+                rows="3"
+                maxlength="1000"
+                placeholder="例如：更喜欢讲冷笑话，不要使用网络流行缩写..."
+              ></textarea>
+            </label>
+          </details>
+
+          <button class="save-settings" type="submit">
+            保存，让团子重新开机
+          </button>
+          <button class="quit-app" id="quitButton" type="button">退出桌面宠物</button>
+        </form>
+      </section>
+
+      <section class="report-modal" id="reportModal" hidden aria-label="今日下班报告">
+        <article class="report-card">
+          <button class="report-close" id="closeReportButton" type="button" aria-label="关闭报告">×</button>
+          <div class="report-kicker">DANGO DAILY</div>
+          <div class="report-title-row">
+            <div>
+              <span id="reportDate">今日</span>
+              <h2>工位生存报告</h2>
+            </div>
+            <div class="report-stamp" id="reportStamp">撑住了</div>
+          </div>
+          <p class="report-summary" id="reportSummary">今天也认真生活了一天，值得被好好表扬。</p>
+          <div class="report-stats">
+            <div><strong id="reportChats">0</strong><span>次聊天</span></div>
+            <div><strong id="reportFocus">0</strong><span>分钟专注</span></div>
+            <div><strong id="reportInteractions">0</strong><span>次互动</span></div>
+          </div>
+          <div class="report-mood">
+            <span>今日主色</span>
+            <b id="reportMood">平稳奶油色</b>
+          </div>
+          <div class="mood-checkin">
+            <span>今天更像哪种心情？</span>
+            <div id="moodChoices">
+              <button type="button" data-mood="happy" title="开心">晴</button>
+              <button type="button" data-mood="neutral" title="平静">稳</button>
+              <button type="button" data-mood="tired" title="疲惫">倦</button>
+              <button type="button" data-mood="stressed" title="压力大">压</button>
+            </div>
+          </div>
+          <blockquote id="reportQuote">今天没有白过，只是有些成果比较害羞。</blockquote>
+          <button class="checkout-button" id="checkoutButton" type="button">完成今日下班仪式</button>
+          <small>数据只保存在这台电脑上</small>
+        </article>
+      </section>
+
+      <section class="tool-modal" id="toolModal" hidden aria-label="摸鱼工具箱">
+        <article class="tool-card">
+          <button class="tool-close" id="closeToolsButton" type="button" aria-label="关闭工具箱">×</button>
+          <div class="tool-kicker">WORKDAY SURVIVAL KIT</div>
+          <h2>今天也要轻巧地过</h2>
+          <p>不解决宇宙难题，只帮你少纠结两分钟。</p>
+          <div class="tool-grid" id="toolGrid">
+            <button type="button" data-tool="lunch"><i>饭</i><b>午饭转盘</b><span>选择困难退散</span></button>
+            <button type="button" data-tool="decision"><i>定</i><b>帮我决定</b><span>把纠结交出来</span></button>
+            <button type="button" data-tool="fortune"><i>签</i><b>摸鱼小签</b><span>今日工位运势</span></button>
+            <button type="button" data-tool="workline"><i>话</i><b>职场救场话</b><span>礼貌但不卑微</span></button>
+          </div>
+          <label class="decision-input">
+            <span>自定义选项，用逗号隔开</span>
+            <input id="decisionInput" type="text" maxlength="120" placeholder="现在做，十分钟后做，拆成小步做">
+          </label>
+          <div class="tool-result" id="toolResult">
+            <span>团子工具台</span>
+            <strong>选一个按钮，我替你承担随机的责任。</strong>
+          </div>
+          <button class="use-result-button" id="useToolResultButton" type="button">把结果发进聊天</button>
+        </article>
+      </section>
+
+      <div class="toast" id="toast" role="status" hidden></div>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
